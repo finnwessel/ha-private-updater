@@ -1,0 +1,52 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "GitHub access",
+        "description": "Create a fine-grained personal access token on GitHub with read access to your repositories (permissions: Contents and Metadata, both read-only).",
+        "data": {
+          "access_token": "Access token"
+        }
+      },
+      "repos": {
+        "title": "Repositories",
+        "description": "Repositories with a hacs.json and either custom_components/<domain> or dist/. Each one becomes an update entity.",
+        "data": {
+          "repos": "Repositories"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "GitHub rejected the token. Check it or create a new one.",
+      "cannot_connect": "GitHub is not reachable or the token lacks read access. Try again later or check the token permissions.",
+      "no_repos": "The token sees no repository with a hacs.json and an integration or dist/ folder. Grant it access to those repositories.",
+      "no_selection": "Select at least one repository."
+    },
+    "abort": {
+      "single_instance_allowed": "Private Updater is already set up. Change the repositories in its options."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Repositories",
+        "description": "Each selected repository becomes an update entity.",
+        "data": {
+          "repos": "Repositories"
+        }
+      }
+    },
+    "error": {
+      "no_selection": "Select at least one repository."
+    },
+    "abort": {
+      "cannot_connect": "GitHub is not reachable. Try again later."
+    }
+  },
+  "issues": {
+    "restart_required": {
+      "title": "Restart required for {name}",
+      "description": "{name} {version} was installed. Restart Home Assistant to load the new version."
+    }
+  }
+}

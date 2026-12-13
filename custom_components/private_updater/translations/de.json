@@ -1,0 +1,52 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "GitHub-Zugriff",
+        "description": "Lege auf GitHub ein Fine-grained Personal Access Token mit Lesezugriff auf deine Repositories an (Berechtigungen: Contents und Metadata, jeweils nur lesen).",
+        "data": {
+          "access_token": "Access Token"
+        }
+      },
+      "repos": {
+        "title": "Repositories",
+        "description": "Repositories mit einer hacs.json und entweder custom_components/<domain> oder dist/. Jedes wird zu einer Update-Entität.",
+        "data": {
+          "repos": "Repositories"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "GitHub hat das Token abgelehnt. Prüfe es oder lege ein neues an.",
+      "cannot_connect": "GitHub ist nicht erreichbar oder dem Token fehlt der Lesezugriff. Versuche es später erneut oder prüfe die Berechtigungen.",
+      "no_repos": "Das Token sieht kein Repository mit hacs.json und Integration oder dist/-Ordner. Gib ihm Zugriff auf diese Repositories.",
+      "no_selection": "Wähle mindestens ein Repository aus."
+    },
+    "abort": {
+      "single_instance_allowed": "Private Updater ist bereits eingerichtet. Die Repositories änderst du in den Optionen."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Repositories",
+        "description": "Jedes ausgewählte Repository wird zu einer Update-Entität.",
+        "data": {
+          "repos": "Repositories"
+        }
+      }
+    },
+    "error": {
+      "no_selection": "Wähle mindestens ein Repository aus."
+    },
+    "abort": {
+      "cannot_connect": "GitHub ist nicht erreichbar. Versuche es später erneut."
+    }
+  },
+  "issues": {
+    "restart_required": {
+      "title": "Neustart für {name} nötig",
+      "description": "{name} {version} wurde installiert. Starte Home Assistant neu, damit die neue Version geladen wird."
+    }
+  }
+}
