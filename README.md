@@ -27,7 +27,7 @@ GitHub wird alle 3 Stunden abgefragt.
 
 ## Installieren und Neustart
 
-- **Integrationen:** Nach der Installation erscheint unter *Einstellungen → Reparaturen* der Hinweis „Neustart für … nötig“. Die neue Version läuft erst nach einem Neustart.
+- **Integrationen:** Nach der Installation erscheint unter *Einstellungen → Reparaturen* der Hinweis „Neustart für … nötig“. Über „Reparieren“ startet Home Assistant nach einer Bestätigung neu; ein Neustart erledigt alle offenen Hinweise auf einmal. Die neue Version läuft erst nach einem Neustart.
 - **Karten:** Die Datei liegt danach unter `/local/private_updater/<repo>/<datei>.js`. Einmalig unter *Einstellungen → Dashboards → Ressourcen* als JavaScript-Modul eintragen, z. B. `/local/private_updater/ha-demo-card/demo-card.js`. Nach einem Update reicht ein Neuladen des Browsers. Gab es `/config/www` vorher noch nicht, ist nach der ersten Karten-Installation einmal ein Neustart nötig, denn Home Assistant stellt `/local/` nur bereit, wenn der Ordner beim Start existiert.
 
 Der Ordner wird beim Installieren komplett ersetzt. Dateien, die nur lokal existieren, sind danach weg. Bricht der Download ab, bleibt die alte Version unverändert.

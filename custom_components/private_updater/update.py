@@ -92,7 +92,7 @@ class RepoUpdateEntity(CoordinatorEntity[PrivateUpdaterCoordinator], UpdateEntit
                 self.hass,
                 DOMAIN,
                 f"{ISSUE_RESTART_REQUIRED}_{state.meta.slug}",
-                is_fixable=False,
+                is_fixable=True,
                 severity=ir.IssueSeverity.WARNING,
                 translation_key=ISSUE_RESTART_REQUIRED,
                 translation_placeholders={

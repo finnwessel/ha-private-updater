@@ -46,7 +46,14 @@
   "issues": {
     "restart_required": {
       "title": "Neustart für {name} nötig",
-      "description": "{name} {version} wurde installiert. Starte Home Assistant neu, damit die neue Version geladen wird."
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Home Assistant neu starten",
+            "description": "{name} {version} wurde installiert. Home Assistant jetzt neu starten, damit die neue Version geladen wird?"
+          }
+        }
+      }
     }
   }
 }

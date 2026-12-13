@@ -9,7 +9,8 @@ from homeassistant.const import CONF_ACCESS_TOKEN, STATE_OFF, STATE_ON, STATE_UN
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import issue_registry as ir
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from homeassistant.setup import async_setup_component
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.private_updater.const import CONF_REPOS, DOMAIN
@@ -169,7 +170,20 @@ async def test_install_integration_asks_for_restart(
     assert hass.states.get("update.ha_demo").state == STATE_OFF
     issue = ir.async_get(hass).async_get_issue(DOMAIN, "restart_required_demo")
     assert issue is not None
+    assert issue.is_fixable
     assert issue.translation_placeholders == {"name": "ha-demo", "version": "1.1.0"}
+
+    # The repair offers a button that restarts Home Assistant.
+    restarts = async_mock_service(hass, "homeassistant", "restart")
+    assert await async_setup_component(hass, "repairs", {})
+    flows = hass.data["repairs"]["flow_manager"]
+    result = await flows.async_init(DOMAIN, context={"issue_id": "restart_required_demo"})
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "confirm"
+    result = await flows.async_configure(result["flow_id"], {})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert len(restarts) == 1
+    assert ir.async_get(hass).async_get_issue(DOMAIN, "restart_required_demo") is None
 
 
 async def test_install_plugin_records_commit(hass: HomeAssistant, github, config_dir) -> None:
