@@ -145,12 +145,14 @@ async def test_entities_show_versions(hass: HomeAssistant, github, config_dir) -
     assert integration.state == STATE_ON
     assert integration.attributes["installed_version"] == "1.0.0"
     assert integration.attributes["latest_version"] == "1.1.0"
+    assert integration.attributes["entity_picture"] == "/api/brands/integration/demo/icon.png"
 
     card = hass.states.get("update.ha_demo_card")
     assert card.state == STATE_UNKNOWN
     assert card.attributes["installed_version"] is None
     assert card.attributes["latest_version"] == "3e7e974"
     assert card.attributes["release_summary"] == "Card: new tile"
+    assert card.attributes["entity_picture"] == ("/api/brands/integration/private_updater/icon.png")
 
 
 async def test_install_integration_asks_for_restart(

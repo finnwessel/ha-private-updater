@@ -10,7 +10,7 @@
       },
       "repos": {
         "title": "Repositories",
-        "description": "Repositories mit einer hacs.json und entweder custom_components/<domain> oder dist/. Jedes wird zu einer Update-Entität.",
+        "description": "Repositories mit einer hacs.json und entweder einem custom_components-Ordner oder dist/. Jedes wird zu einer Update-Entität.",
         "data": {
           "repos": "Repositories"
         }

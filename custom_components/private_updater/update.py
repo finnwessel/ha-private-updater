@@ -16,6 +16,8 @@ from .coordinator import PrivateUpdaterConfigEntry, PrivateUpdaterCoordinator
 from .engine import InstallError, RepoKind, RepoState, VersionSource
 from .github import GitHubError
 
+BRAND_ICON_URL = "/api/brands/integration/{domain}/icon.png"
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -56,6 +58,15 @@ class RepoUpdateEntity(CoordinatorEntity[PrivateUpdaterCoordinator], UpdateEntit
     @property
     def release_url(self) -> str | None:
         return self._repo.remote.url
+
+    @property
+    def entity_picture(self) -> str | None:
+        # Integrations show their own brand icon (HA falls back to a placeholder);
+        # cards have no domain and keep the updater's icon.
+        meta = self._repo.meta
+        if meta.kind is RepoKind.INTEGRATION:
+            return BRAND_ICON_URL.format(domain=meta.slug)
+        return super().entity_picture
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
