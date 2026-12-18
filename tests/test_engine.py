@@ -10,6 +10,7 @@ from custom_components.private_updater.engine import (
     RepoKind,
     RepoMeta,
     VersionSource,
+    bump_resource_url,
     classify_repo,
     install_from_archive,
     installed_version,
@@ -27,6 +28,24 @@ def make_zip(files: dict[str, str], top: str = TOP) -> bytes:
         for name, content in files.items():
             zf.writestr(top + name, content)
     return buf.getvalue()
+
+
+PREFIX = "/local/private_updater/ha-demo-card/"
+
+
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        (PREFIX + "demo.js", PREFIX + "demo.js?v=1.2.0"),
+        (PREFIX + "demo.js?v=1.1.0", PREFIX + "demo.js?v=1.2.0"),
+        (PREFIX + "demo.js?x=1&v=1.1.0", PREFIX + "demo.js?x=1&v=1.2.0"),
+        (PREFIX + "demo.js?v=1.2.0", None),
+        ("/local/community/other/other.js?v=1", None),
+        ("/local/private_updater/ha-demo-card-2/x.js", None),
+    ],
+)
+def test_bump_resource_url(url, expected):
+    assert bump_resource_url(url, PREFIX, "1.2.0") == expected
 
 
 def test_classify_integration():

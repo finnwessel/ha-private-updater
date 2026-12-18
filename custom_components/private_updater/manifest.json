@@ -1,6 +1,7 @@
 {
   "domain": "private_updater",
   "name": "Private Updater",
+  "after_dependencies": ["lovelace"],
   "codeowners": ["@finnwessel"],
   "config_flow": true,
   "documentation": "https://github.com/finnwessel/ha-private-updater",

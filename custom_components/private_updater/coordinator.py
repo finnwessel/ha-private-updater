@@ -7,8 +7,11 @@ import json
 import logging
 from pathlib import Path
 
+from homeassistant.components.lovelace.const import LOVELACE_DATA
+from homeassistant.components.lovelace.resources import ResourceStorageCollection
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
@@ -20,6 +23,7 @@ from .engine import (
     RepoMeta,
     RepoState,
     VersionSource,
+    bump_resource_url,
     classify_repo,
     install_from_archive,
     installed_version,
@@ -130,8 +134,34 @@ class PrivateUpdaterCoordinator(DataUpdateCoordinator[dict[str, RepoState]]):
         )
         self._recorded[full_name] = state.remote.version
         await self._store.async_save(self._recorded)
+        if state.meta.kind is RepoKind.PLUGIN:
+            await self._async_bump_resources(state.meta, state.remote.version)
         new_state = RepoState(
             state.meta, state.remote, await self._installed(state.meta, state.remote.source)
         )
         self.async_set_updated_data({**self.data, full_name: new_state})
         return new_state
+
+    async def _async_bump_resources(self, meta: RepoMeta, version: str) -> None:
+        """Point registered card resources at the new version so browsers refetch the file.
+
+        Only touches resources below ``/local/private_updater/<repo>/`` and only in storage
+        mode; a missing or YAML-managed resource is left alone.
+        """
+        lovelace = self.hass.data.get(LOVELACE_DATA)
+        resources = getattr(lovelace, "resources", None)
+        if not isinstance(resources, ResourceStorageCollection):
+            _LOGGER.debug("Lovelace resources are not in storage mode, not updating %s", meta.slug)
+            return
+        prefix = f"/local/{DOMAIN}/{meta.slug}/"
+        try:
+            if not resources.loaded:
+                await resources.async_load()
+                resources.loaded = True
+            for item in list(resources.async_items()):
+                new_url = bump_resource_url(item["url"], prefix, version)
+                if new_url is not None:
+                    await resources.async_update_item(item["id"], {"url": new_url})
+                    _LOGGER.info("Resource %s now %s", item["url"], new_url)
+        except (HomeAssistantError, KeyError, ValueError) as err:
+            _LOGGER.warning("Could not update the resource of %s: %s", meta.full_name, err)

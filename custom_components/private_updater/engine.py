@@ -8,6 +8,7 @@ import zipfile
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path, PurePosixPath
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 HACS_MANIFEST = "hacs.json"
 INTEGRATION_DIR = "custom_components"
@@ -134,6 +135,21 @@ def _truncate(text: str) -> str:
     if len(text) <= SUMMARY_MAX_LENGTH:
         return text
     return text[: SUMMARY_MAX_LENGTH - 1] + "…"
+
+
+def bump_resource_url(url: str, path_prefix: str, version: str) -> str | None:
+    """Set ``?v=<version>`` on a card resource URL below ``path_prefix``.
+
+    The browser caches ``/local/`` for a month, so a new version needs a new URL.
+    Returns ``None`` if the URL is not below ``path_prefix`` or already has this version.
+    """
+    parts = urlsplit(url)
+    if not parts.path.startswith(path_prefix):
+        return None
+    query = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if k != "v"]
+    query.append(("v", version))
+    new_url = urlunsplit(parts._replace(query=urlencode(query)))
+    return None if new_url == url else new_url
 
 
 def install_from_archive(archive: bytes, archive_dir: str, target: Path) -> None:

@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from homeassistant import config_entries
+from homeassistant.components.lovelace.const import LOVELACE_DATA
 from homeassistant.const import CONF_ACCESS_TOKEN, STATE_OFF, STATE_ON, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -204,3 +205,38 @@ async def test_install_plugin_records_commit(hass: HomeAssistant, github, config
     state = hass.states.get("update.ha_demo_card")
     assert state.attributes["installed_version"] == "3e7e974"
     assert state.state == STATE_OFF
+
+
+async def _add_resource(hass: HomeAssistant, url: str) -> str:
+    assert await async_setup_component(hass, "lovelace", {})
+    resources = hass.data[LOVELACE_DATA].resources
+    item = await resources.async_create_item({"res_type": "module", "url": url})
+    return item["id"]
+
+
+async def test_install_plugin_bumps_resource_version(
+    hass: HomeAssistant, github, config_dir
+) -> None:
+    own = await _add_resource(hass, "/local/private_updater/ha-demo-card/demo-card.js?v=old")
+    other = await _add_resource(hass, "/local/community/other/other.js?v=1")
+    await _setup(hass)
+
+    await hass.services.async_call(
+        "update", "install", {"entity_id": "update.ha_demo_card"}, blocking=True
+    )
+
+    urls = {item["id"]: item["url"] for item in hass.data[LOVELACE_DATA].resources.async_items()}
+    assert urls[own] == "/local/private_updater/ha-demo-card/demo-card.js?v=3e7e974"
+    assert urls[other] == "/local/community/other/other.js?v=1"
+
+
+async def test_install_plugin_without_lovelace_resources(
+    hass: HomeAssistant, github, config_dir
+) -> None:
+    await _setup(hass)
+
+    await hass.services.async_call(
+        "update", "install", {"entity_id": "update.ha_demo_card"}, blocking=True
+    )
+
+    assert hass.states.get("update.ha_demo_card").state == STATE_OFF
